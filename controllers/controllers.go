@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/brennoluan/golang-api-rest/database"
 	"github.com/brennoluan/golang-api-rest/models"
 	"github.com/gorilla/mux"
 )
@@ -14,18 +15,20 @@ func Home(w http.ResponseWriter, r *http.Request) {
 }
 
 func AllPersonalitees(w http.ResponseWriter, r *http.Request) {
-	json.NewEncoder(w).Encode(models.Personalitees)
+	var p []models.Personalitee
+	database.DB.Find(&p)
+	json.NewEncoder(w).Encode(p)
 }
 
 func Personalitee(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
 
-	for _, personalitee := range models.Personalitees {
-		if fmt.Sprintf("%d", personalitee.Id) == id {
-			json.NewEncoder(w).Encode(personalitee)
-			return
-		}
+	var p models.Personalitee
+	result := database.DB.First(&p, id)
+	if result.Error == nil {
+		json.NewEncoder(w).Encode(p)
+		return
 	}
 
 	http.Error(w, "Personalitee not found", http.StatusNotFound)
