@@ -33,3 +33,20 @@ func Personalitee(w http.ResponseWriter, r *http.Request) {
 
 	http.Error(w, "Personalitee not found", http.StatusNotFound)
 }
+
+func CreatePersonalitee(w http.ResponseWriter, r *http.Request) {
+	var p models.Personalitee
+	err := json.NewDecoder(r.Body).Decode(&p)
+	if err != nil {
+		http.Error(w, "Invalid request payload", http.StatusBadRequest)
+		return
+	}
+
+	result := database.DB.Create(&p)
+	if result.Error != nil {
+		http.Error(w, "Failed to create personalitee", http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(p)
+}
