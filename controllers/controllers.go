@@ -50,3 +50,38 @@ func CreatePersonalitee(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(p)
 }
+
+func DeletePersonalitee(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	id := vars["id"]
+
+	var p models.Personalitee
+	result := database.DB.Delete(&p, id)
+	if result.Error != nil {
+		http.Error(w, "Failed to delete personalitee", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func UpdatePersonalitee(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	id := vars["id"]
+
+	var p models.Personalitee
+	result := database.DB.First(&p, id)
+	if result.Error != nil {
+		http.Error(w, "Personalitee not found", http.StatusNotFound)
+		return
+	}
+
+	err := json.NewDecoder(r.Body).Decode(&p)
+	if err != nil {
+		http.Error(w, "Invalid request payload", http.StatusBadRequest)
+		return
+	}
+
+	database.DB.Save(&p)
+	json.NewEncoder(w).Encode(p)
+}

@@ -14,5 +14,7 @@ func HandleRequests() {
 	r.HandleFunc("/api/personalitees", controllers.AllPersonalitees).Methods("Get")
 	r.HandleFunc("/api/personalitees/{id}", controllers.Personalitee).Methods("Get")
 	r.HandleFunc("/api/personalitee", controllers.CreatePersonalitee).Methods("Post")
+	r.HandleFunc("/api/personalitee/{id}", controllers.DeletePersonalitee).Methods("Delete")
+	r.HandleFunc("/api/personalitee/{id}", controllers.UpdatePersonalitee).Methods("Put")
 	log.Fatal(http.ListenAndServe(":8000", r))
 }
