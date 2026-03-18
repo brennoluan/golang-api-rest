@@ -5,11 +5,13 @@ import (
 	"net/http"
 
 	"github.com/brennoluan/golang-api-rest/controllers"
+	"github.com/brennoluan/golang-api-rest/middlewares"
 	"github.com/gorilla/mux"
 )
 
 func HandleRequests() {
 	r := mux.NewRouter()
+	r.Use(middlewares.ContentTypeMiddleware)
 	r.HandleFunc("/", controllers.Home)
 	r.HandleFunc("/api/personalitees", controllers.AllPersonalitees).Methods("Get")
 	r.HandleFunc("/api/personalitees/{id}", controllers.Personalitee).Methods("Get")
